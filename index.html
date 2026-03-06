@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MC Serigrafia - Dashboard v2</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root { --primary: #2a9d8f; --secondary: #264653; --bg: #cfd8dc; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); margin: 0; padding: 10px; height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+        header { background: var(--secondary); color: white; padding: 8px; border-radius: 8px; text-align: center; margin-bottom: 10px; }
+        header h1 { margin: 0; font-size: 1.1rem; text-transform: uppercase; }
+        .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; flex-grow: 1; }
+        .card { background: white; padding: 10px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); display: flex; flex-direction: column; }
+        .card-title { font-weight: bold; font-size: 0.8rem; color: var(--secondary); margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; display: flex; align-items: center; gap: 5px; }
+        .input-group { margin-bottom: 5px; }
+        label { display: block; font-size: 0.65rem; color: #666; font-weight: 700; margin-bottom: 2px; }
+        input { width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.85rem; box-sizing: border-box; background: #f9f9f9; }
+        input:focus { border-color: var(--primary); outline: none; background: #fff; }
+        .extra-row { display: grid; grid-template-columns: 2fr 1fr; gap: 5px; margin-bottom: 5px; }
+        .results-card { background: var(--secondary); color: white; border: none; }
+        .results-card .card-title { color: #4ade80; border-color: rgba(255,255,255,0.1); }
+        .res-item { display: flex; justify-content: space-between; font-size: 0.7rem; margin-bottom: 3px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .highlight-box { background: rgba(0,0,0,0.3); padding: 8px; border-radius: 6px; text-align: center; border: 1px solid var(--primary); margin-top: 5px; }
+        .final-price { font-size: 1.5rem; color: #4ade80; font-weight: 800; display: block; }
+        .unit-price { color: #fbbf24; font-size: 0.95rem; font-weight: bold; }
+        .btn-calc { width: 100%; padding: 8px; background: var(--primary); color: white; border: none; border-radius: 4px; font-weight: bold; cursor: pointer; font-size: 0.85rem; margin-top: auto; }
+        .info-mini { font-size: 0.6rem; color: #999; margin-top: 5px; text-align: center; }
+        @media (max-width: 900px) { body { overflow: auto; height: auto; } .grid { grid-template-columns: 1fr 1fr; } }
+    </style>
+</head>
+<body>
+
+<header><h1><i class="fas fa-print"></i> MC Serigrafia - Dashboard de Precificação</h1></header>
+
+<div class="grid">
+    <section class="card">
+        <div class="card-title"><i class="fas fa-building"></i> FIXOS MENSAL</div>
+        <div class="input-group"><label>Pro-labore Marcílio</label><input type="number" id="fM" value="5000" oninput="calc()"></div>
+        <div class="input-group"><label>Pro-labore Cristiane</label><input type="number" id="fC" value="2500" oninput="calc()"></div>
+        <div class="input-group"><label>Contas (Luz/Água)</label><input type="number" id="fA" value="800" oninput="calc()"></div>
+        <div class="input-group"><label>Dias Úteis</label><input type="number" id="dU" value="22" oninput="calc()"></div>
+        <div class="input-group"><label>Horas/Dia</label><input type="number" id="hD" value="7" oninput="calc()"></div>
+    </section>
+
+    <section class="card">
+        <div class="card-title"><i class="fas fa-plus-circle"></i> ACABAMENTOS (POR MIL)</div>
+        <div class="input-group"><label>Papel Principal (R$)</label><input type="number" id="vM" value="80" oninput="calc()"></div>
+        
+        <label>Extras (Nome e Valor R$)</label>
+        <div class="extra-row">
+            <input type="text" placeholder="Acabamento 1" id="eN1">
+            <input type="number" id="eV1" value="0" oninput="calc()">
+        </div>
+        <div class="extra-row">
+            <input type="text" placeholder="Acabamento 2" id="eN2">
+            <input type="number" id="eV2" value="0" oninput="calc()">
+        </div>
+        <div class="extra-row">
+            <input type="text" placeholder="Acabamento 3" id="eN3">
+            <input type="number" id="eV3" value="0" oninput="calc()">
+        </div>
+        <p style="font-size: 0.55rem; color: #2a9d8f;">* Estes valores multiplicam pela quantidade (Milheiro).</p>
+    </section>
+
+    <section class="card">
+        <div class="card-title"><i class="fas fa-anchor"></i> FIXOS SERVIÇO</div>
+        <div class="input-group"><label>Chapa/Matriz (R$)</label><input type="number" id="sC" value="50" oninput="calc()"></div>
+        <div class="input-group"><label>Frete/Coleta (R$)</label><input type="number" id="sF" value="20" oninput="calc()"></div>
+        <div class="input-group"><label>Qtd Total (Unid)</label><input type="number" id="qT" value="1000" oninput="calc()"></div>
+        <div class="input-group"><label>Tempo Total (Horas)</label><input type="number" id="tH" value="1" step="0.1" oninput="calc()"></div>
+        <div class="input-group"><label>Hora-Máquina (R$)</label><input type="number" id="hM" value="60" oninput="calc()"></div>
+    </section>
+
+    <section class="card results-card">
+        <div class="card-title"><i class="fas fa-chart-pie"></i> RESUMO</div>
+        <div class="input-group"><label style="color:#aaa">Lucro (%)</label><input type="number" id="pL" value="20" oninput="calc()"></div>
+        
+        <div style="margin: 5px 0;">
+            <div class="res-item"><span>Materiais Total:</span><span id="rMat">R$ 0,00</span></div>
+            <div class="res-item"><span>Custos Operacionais:</span><span id="rOp">R$ 0,00</span></div>
+            <div class="res-item"><span>Custo Total:</span><span id="rTotal">R$ 0,00</span></div>
+        </div>
+
+        <div class="highlight-box">
+            <span class="final-price" id="rFin">R$ 0,00</span>
+            <span class="unit-price" id="rUni">Un: R$ 0,00</span>
+        </div>
+        <div class="info-mini">Hora Empresa: <span id="rHE">R$ 0,00</span></div>
+        <button class="btn-calc" onclick="window.print()">IMPRIMIR / PDF</button>
+    </section>
+</div>
+
+<script>
+    const fmt = (v) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+    function calc() {
+        const get = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+        // 1. Hora Empresa
+        const hEmp = (get('fM') + get('fC') + get('fA')) / ((get('dU') || 1) * (get('hD') || 1));
+        document.getElementById('rHE').innerText = fmt(hEmp);
+
+        // 2. Escalonamento de Materiais e Acabamentos Extras
+        const qtd = get('qT') || 1;
+        const fatorMilheiro = qtd / 1000;
+        
+        const materiaisBase = get('vM');
+        const extras = get('eV1') + get('eV2') + get('eV3');
+        const matEscalado = (materiaisBase + extras) * fatorMilheiro;
+
+        // 3. Fixos e Tempo
+        const fixosServ = get('sC') + get('sF');
+        const custoTempo = get('tH') * (hEmp + get('hM'));
+
+        // 4. Totais
+        const custoTotal = matEscalado + fixosServ + custoTempo;
+        const precoVenda = custoTotal * (1 + (get('pL') / 100));
+
+        // 5. Saída
+        document.getElementById('rMat').innerText = fmt(matEscalado);
+        document.getElementById('rOp').innerText = fmt(fixosServ + custoTempo);
+        document.getElementById('rTotal').innerText = fmt(custoTotal);
+        document.getElementById('rFin').innerText = fmt(precoVenda);
+        document.getElementById('rUni').innerText = "Un: " + fmt(precoVenda / qtd);
+    }
+
+    window.onload = calc;
+</script>
+</body>
+</html>
